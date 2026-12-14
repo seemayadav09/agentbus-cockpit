@@ -1196,6 +1196,23 @@ export const App: React.FC<AppProps> = ({ dataSource: propDataSource, sourceLabe
           } else if (settingsApi) goPage('settings', '#keys');
         }
       : undefined;
+  // The same first-run step in the empty conversation, and on a narrow
+  // screen in the Sessions column (the conversation is hidden there).
+  const firstRunGuide = firstStep ? (
+    <NextStepHint
+      step={firstStep}
+      onAddAgent={canKeepAgents ? () => setAgentsDialog({}) : undefined}
+      onSignIn={
+        openSignIn
+          ? (id) => {
+              const agent = savedAgents?.find((x) => x.id === id);
+              if (agent) openSignIn(agent);
+            }
+          : undefined
+      }
+      onNewSession={(agent) => setNewSession({ agent })}
+    />
+  ) : null;
   // The Keys tab: the keys control holds and old token files.
   const keysApi = useMemo<KeysApi | undefined>(() => {
     const d = dataSource;
@@ -2006,6 +2023,7 @@ export const App: React.FC<AppProps> = ({ dataSource: propDataSource, sourceLabe
         agents={savedAgents}
         empty={personSessions.length === 0}
         noAgentYet={canStart && canKeepAgents && savedAgents?.length === 0}
+        guide={columns.narrow ? firstRunGuide : undefined}
         showArchived={showArchived}
         archivedCount={archivedCount}
         onToggleArchived={archivedCount > 0 || showArchived ? () => setShowArchived((v) => !v) : undefined}
@@ -2107,21 +2125,7 @@ export const App: React.FC<AppProps> = ({ dataSource: propDataSource, sourceLabe
             <div className="colhead-title">{allSessions.length === 0 ? `No ${SESSIONS} yet` : `No ${SESSION} selected`}</div>
           </header>
           <div id="c-msgs" className="colbody c-empty">
-            {firstStep ? (
-              <NextStepHint
-                step={firstStep}
-                onAddAgent={canKeepAgents ? () => setAgentsDialog({}) : undefined}
-                onSignIn={
-                  openSignIn
-                    ? (id) => {
-                        const agent = savedAgents?.find((x) => x.id === id);
-                        if (agent) openSignIn(agent);
-                      }
-                    : undefined
-                }
-                onNewSession={(agent) => setNewSession({ agent })}
-              />
-            ) : (
+            {firstRunGuide ?? (
               <p className="empty">
                 {allSessions.length === 0
                   ? `${Sessions} show here when an agent runs through ${PRODUCT}.`

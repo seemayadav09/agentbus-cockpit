@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
 // The first run's one next step: add an agent, sign it in, start a session.
+import { act } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ConvoColumn } from '../components/ConvoColumn';
 import { NextStep } from '../components/NextStep';
+import { SessionsColumn } from '../components/SessionsColumn';
 import { nextStep } from '../data/nextStep';
-import { RunnerInfo, SavedAgent, SubscriptionList } from '../types';
+import { createEmptyUsage } from '../data/turns';
+import { RunnerInfo, SavedAgent, SessionDetail, SubscriptionList } from '../types';
 import { click, render, unmountAll } from './helpers';
 
 const CLAUDE: SavedAgent = { id: 'claude', name: 'Claude Code', harness: 'claude', access: 'subscription' };
@@ -53,7 +57,9 @@ describe('nextStep', () => {
     expect(step).toEqual({ kind: 'machine-offline', agent: CLAUDE, machines: ['mac'] });
     const open = vi.fn();
     const r = await render(<NextStep step={step!} onSignIn={open} />);
+    expect(r.container.querySelector('.next-step-title')?.textContent).toBe('Finish setting up your agent.');
     expect(r.container.textContent).toContain('Bring mac online to run Claude Code');
+    expect(r.container.querySelector('.next-step-go')?.textContent).toBe('Open Machines');
     await click(r.container.querySelector('.next-step-go')!);
     expect(open).toHaveBeenCalledWith('claude');
   });
@@ -68,22 +74,83 @@ describe('NextStep', () => {
     const connect = vi.fn();
     const start = vi.fn();
     const a = await render(<NextStep step={{ kind: 'add-agent' }} onAddAgent={add} />);
-    expect(a.container.querySelector('.form-hint')?.textContent).toContain('Add your first agent');
+    expect(a.container.querySelector('.next-step-title')?.textContent).toBe('Add your first agent.');
+    expect(a.container.querySelector('.next-step-text')?.textContent).toContain('saved setup for a coding tool');
+    expect(a.container.querySelector('.next-step-go')?.textContent).toBe('Add agent');
     await click(a.container.querySelector('.next-step-go')!);
     expect(add).toHaveBeenCalled();
     const c = await render(<NextStep step={{ kind: 'sign-in', agent: CLAUDE }} onSignIn={connect} />);
-    expect(c.container.querySelector('.form-hint')?.textContent).toContain(
-      'Sign in to Claude Code on the machine that runs the turn, then start a session.',
-    );
+    expect(c.container.querySelector('.next-step-title')?.textContent).toBe('Finish setting up your agent.');
+    expect(c.container.querySelector('.next-step-text')?.textContent).toBe('Sign in to Claude Code on the machine that will run it.');
     expect(c.container.querySelector('.form-hint')?.textContent).not.toMatch(/connect/i);
+    expect(c.container.querySelector('.next-step-go')?.textContent).toBe('Open Machines');
     await click(c.container.querySelector('.next-step-go')!);
     expect(connect).toHaveBeenCalledWith('claude');
+    const key = await render(<NextStep step={{ kind: 'sign-in', agent: { ...CLAUDE, access: 'key' } }} onSignIn={connect} />);
+    expect(key.container.querySelector('.next-step-text')?.textContent).toBe('Set the required key.');
+    expect(key.container.querySelector('.next-step-go')?.textContent).toBe('Set API key');
+    expect(key.container.querySelector('.next-step-text')?.textContent).not.toContain('Sign in');
     const s = await render(<NextStep step={{ kind: 'start', agent: CODEX }} onNewSession={start} />);
+    expect(s.container.querySelector('.next-step-title')?.textContent).toBe('Start your first session.');
+    expect(s.container.querySelector('.next-step-text')?.textContent).toContain('Pick a project folder');
+    expect(s.container.querySelector('.next-step-go')?.textContent).toBe('New session');
     await click(s.container.querySelector('.next-step-go')!);
     expect(start).toHaveBeenCalledWith('codex');
   });
   it('leaves out a button the source cannot act on', async () => {
     const r = await render(<NextStep step={{ kind: 'add-agent' }} />);
     expect(r.container.querySelector('.next-step-go')).toBeNull();
+  });
+
+  it('stands in the sessions column when that column is the one on screen', async () => {
+    const r = await render(
+      <SessionsColumn
+        sessions={[]}
+        selectedSessionId={null}
+        onSelectSession={() => {}}
+        empty
+        noAgentYet
+        guide={<NextStep step={{ kind: 'add-agent' }} onAddAgent={() => {}} />}
+      />,
+    );
+    expect(r.container.querySelector('#sessions .empty')).toBeNull();
+    expect(r.container.querySelector('#sessions .next-step-title')?.textContent).toBe('Add your first agent.');
+    expect(r.container.querySelector('#sessions .next-step-go')?.textContent).toBe('Add agent');
+    const plain = await render(
+      <SessionsColumn sessions={[]} selectedSessionId={null} onSelectSession={() => {}} empty noAgentYet />,
+    );
+    expect(plain.container.querySelector('#sessions .empty')?.textContent).toBe('No sessions yet. Add an agent first.');
+    expect(plain.container.querySelector('.next-step')).toBeNull();
+  });
+});
+
+describe('an open session with no messages', () => {
+  const session = {
+    id: 's',
+    title: 'work',
+    agent: 'claude',
+    folder: '/Users/ana/app',
+    mode: 'direct',
+    turns: 0,
+    turnsList: [],
+    usage: createEmptyUsage(),
+  } as unknown as SessionDetail;
+
+  it('names the task, the agent and the folder, and Send waits for a message', async () => {
+    const r = await render(
+      <ConvoColumn session={session} resumable selectedTurn={null} onSelectTurn={() => {}} agentName="Claude Code" onSend={async () => undefined} />,
+    );
+    expect(r.container.querySelector('.c-task-title')?.textContent).toBe('Give your agent a task.');
+    expect(r.container.querySelector('.c-task-where')?.textContent).toBe('Claude Code · app');
+    const input = r.container.querySelector('#input') as HTMLTextAreaElement;
+    expect(document.activeElement).toBe(input);
+    const go = () => r.container.querySelector('#c-reply .go') as HTMLButtonElement;
+    expect(go().disabled).toBe(true);
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setter.call(input, 'fix the gate');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(go().disabled).toBe(false);
   });
 });

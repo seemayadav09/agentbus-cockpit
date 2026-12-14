@@ -500,9 +500,11 @@ tr.ev-open > td { background: var(--bg); border-bottom: 1px solid var(--line); p
 .form-warn { color: var(--amber); background: var(--amber-bg); }
 .form-hint { color: var(--accent-text); background: var(--accent-soft); border-left: 0.1875rem solid var(--accent); }
 .form-hint svg { flex: none; vertical-align: -0.1875rem; margin-right: 0.375rem; }
-.form-hint.next-step .next-step-text { flex: 1; min-width: 0; }
-.form-hint.next-step svg { margin-right: 0; }
-.form-hint.next-step { display: flex; align-items: center; gap: 0.75rem; font-size: var(--fs-s); padding: 0.625rem 0.75rem; }
+.form-hint.next-step .next-step-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.form-hint.next-step .next-step-title { font-weight: 600; }
+.form-hint.next-step svg { margin-right: 0; margin-top: 0.15rem; }
+.form-hint.next-step { display: flex; align-items: flex-start; gap: 0.75rem; font-size: var(--fs-s); padding: 0.625rem 0.75rem; }
+.form-hint.next-step .next-step-go { flex: none; align-self: center; }
 .form-error code, .form-warn code, .form-hint code { font-size: var(--fs-xs); color: inherit; }
 .reply-foot { display: flex; align-items: center; gap: 0.625rem; padding: 0.375rem 0.25rem 0; font-size: var(--fs-xs); color: var(--ink3); min-height: 1.25rem; }
 #c-reply .form-error { margin-top: 0.3125rem; }
@@ -749,6 +751,9 @@ tr.ev-open > td { background: var(--bg); border-bottom: 1px solid var(--line); p
 #c-head .c-title-input .form-error { position: absolute; top: calc(100% + 0.25rem); left: 0; right: 0; z-index: 20; background: var(--panel); border: 1px solid var(--line2); border-radius: 0.375rem; padding: 0.25rem 0.5rem; box-shadow: 0 2px 8px var(--shadow); }
 /* Work not yet in the person's folder: one quiet line above the message box. */
 #c-reply .apply-bar { box-sizing: border-box; max-width: 45.6rem; margin: 0 0 0.375rem; display: flex; align-items: center; gap: 0.5rem; padding: 0 0.25rem; font-size: var(--fs-s); color: var(--ink2); }
+#c-reply .c-task { box-sizing: border-box; max-width: 45.6rem; margin: 0 0 0.5rem; display: flex; flex-direction: column; gap: 0.15rem; padding: 0 0.25rem; font-size: var(--fs-s); }
+#c-reply .c-task-title { font-weight: 600; }
+#c-reply .c-task-where { color: var(--ink3); font-size: var(--fs-xs); }
 .apply-bar .ab-dot { color: var(--amber); font-size: var(--fs-xs); }
 .apply-bar .ab-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .apply-bar .ab-review { margin-left: auto; flex: none; border: 0; background: none; padding: 0.125rem 0.25rem; font: inherit; font-weight: 600; cursor: pointer; border-radius: 0.375rem; }

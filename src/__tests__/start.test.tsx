@@ -566,7 +566,9 @@ describe('New session', () => {
     // The line names the button as it reads on screen.
     expect(r.container.querySelector('#sessions .colhead button.new-session')?.textContent).toBe('New');
     expect(r.container.querySelector('#sessions .colhead button.new-session')).not.toBeNull();
-    expect(r.container.querySelector('#convo .form-hint')?.textContent).toContain('Start a session: pick a folder and send a first message.');
+    expect(r.container.querySelector('#convo .next-step-title')?.textContent).toBe('Start your first session.');
+    expect(r.container.querySelector('#convo .next-step-text')?.textContent).toContain('Pick a project folder');
+    expect(r.container.querySelector('#convo .next-step-go')?.textContent).toBe('New session');
     r.unmount();
   });
 
@@ -578,7 +580,8 @@ describe('New session', () => {
     expect(r.container.querySelector('#sessions .empty')?.textContent).toBe('No sessions yet. Add an agent first.');
     // The line names the Agents column's button as it reads on screen.
     expect(r.container.querySelector('#agents button.add-agent')?.textContent).toBe('New');
-    expect(r.container.querySelector('#convo .next-step')!.textContent).toContain('Add your first agent to start a session.');
+    expect(r.container.querySelector('#convo .next-step-title')!.textContent).toBe('Add your first agent.');
+    expect(r.container.querySelector('#convo .next-step-text')!.textContent).toContain('saved setup for a coding tool');
     expect(r.container.querySelector('#convo .next-step-go')!.textContent).toBe('Add agent');
     r.unmount();
   });

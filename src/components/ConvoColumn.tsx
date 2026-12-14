@@ -1091,6 +1091,20 @@ export const ConvoColumn: React.FC<ConvoColumnProps> = ({
   const [localPending, setLocalPending] = useState<Pending[]>([]);
   const pending = keptPending ?? localPending;
   const setPending = onPending ?? setLocalPending;
+  // A session with nothing in it yet: say what to do, beside the box, and
+  // put the cursor there. Send stays off until the box has a message.
+  const askTask =
+    !!onSend &&
+    !older &&
+    session.turnsList.length === 0 &&
+    pending.length === 0 &&
+    (queuedTurns ?? []).length === 0 &&
+    (commands ?? []).length === 0 &&
+    (agentCommands ?? []).length === 0 &&
+    (waits ?? []).length === 0;
+  useEffect(() => {
+    if (askTask) inputRef.current?.focus();
+  }, [askTask]);
   const [sendError, setSendError] = useState<string | null>(null);
   // The record's queued turns, as pending rows. The browser's own message for
   // a turn shows at once and is the same row as the record's turn: it keeps
@@ -1881,6 +1895,16 @@ export const ConvoColumn: React.FC<ConvoColumnProps> = ({
             <Button kind="link" className="ab-review" onClick={applyBar.onReview}>
               Changes ▸
             </Button>
+          </div>
+        )}
+        {askTask && (
+          <div className="c-task">
+            <span className="c-task-title">Give your agent a task.</span>
+            {(agentName || where) && (
+              <span className="c-task-where" title={where?.tip}>
+                {[agentName, where?.text].filter(Boolean).join(' · ')}
+              </span>
+            )}
           </div>
         )}
         <form className="box" onSubmit={send}>
